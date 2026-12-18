@@ -13,4 +13,4 @@ its test and ships nothing.
 
 The tool it describes, its code and its pre-registered record are not public yet.
 
-Sources are credited at the foot of the page. Text © 2026 aayush10shah-tech.
+By **Aayush Shah**, December 2026. Sources are credited at the foot of the page. Text © 2026 Aayush Shah.
