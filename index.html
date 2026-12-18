@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The missense variants that aren't missense variants</title>
+<meta name="claude:search" content="A blind spot in missense variant effect prediction: single-letter changes that look harmless to a protein model because what they actually break is splicing.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="A blind spot in missense variant effect prediction: single-letter changes that look harmless to a protein model because what they actually break is splicing.">
+<style>
+  :root{
+    --bg:#fbfaf8; --fg:#22201d; --mut:#6b6762; --rule:#e3dfd8;
+    --accent:#8a2f22; --ok:#2c6e49; --panel:#f4f1ec;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#171614; --fg:#e8e4de; --mut:#9a948c; --rule:#302d29;
+           --accent:#e0836f; --ok:#79b894; --panel:#201e1b; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);
+       font:17px/1.65 ui-serif,Georgia,"Iowan Old Style","Times New Roman",serif;}
+  main{max-width:46rem;margin:0 auto;padding:4.5rem 1.4rem 6rem}
+  h1{font-size:2.1rem;line-height:1.18;letter-spacing:-.015em;margin:0 0 .6rem}
+  .standfirst{font-size:1.12rem;color:var(--mut);margin:0 0 2.6rem}
+  h2{font-size:1.18rem;letter-spacing:.01em;margin:3rem 0 .9rem;padding-top:1.4rem;
+     border-top:1px solid var(--rule)}
+  p{margin:0 0 1.05rem}
+  b,strong{font-weight:600}
+  .lede{font-size:1.06rem}
+  code{font:.9em ui-monospace,SFMono-Regular,Menlo,monospace;
+       background:var(--panel);padding:.1em .35em;border-radius:3px}
+  .case{background:var(--panel);border-left:3px solid var(--accent);
+        padding:1.1rem 1.3rem;margin:1.6rem 0;border-radius:0 4px 4px 0}
+  .case dl{display:grid;grid-template-columns:auto 1fr;gap:.35rem 1.1rem;margin:0;
+           font:15px/1.5 ui-sans-serif,system-ui,sans-serif}
+  .case dt{color:var(--mut)}
+  .case dd{margin:0;font-weight:600}
+  table{border-collapse:collapse;width:100%;margin:1.4rem 0;
+        font:15px/1.5 ui-sans-serif,system-ui,sans-serif}
+  th,td{text-align:left;padding:.55rem .6rem;border-bottom:1px solid var(--rule);vertical-align:top}
+  th{font-weight:600;color:var(--mut);font-size:13.5px;text-transform:uppercase;letter-spacing:.04em}
+  td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+  .kicker{color:var(--accent);font-weight:600}
+  .ok{color:var(--ok);font-weight:600}
+  footer{margin-top:3.4rem;padding-top:1.4rem;border-top:1px solid var(--rule);
+         color:var(--mut);font:14px/1.6 ui-sans-serif,system-ui,sans-serif}
+  footer p{margin:0 0 .6rem}
+</style>
+</head>
+<body>
+<main>
+
+<h1>The missense variants that aren&rsquo;t missense variants</h1>
+<p class="standfirst">Some single-letter DNA changes look harmless to a protein model for a good
+reason: the protein is not what they break.</p>
+
+<p class="lede">A missense variant swaps one amino acid for another. Tools like AlphaMissense judge
+whether that swap is tolerable, and they are good at it. But a variant is a change to DNA, and the
+same letter that encodes an amino acid can also sit in the machinery that decides which pieces of
+DNA become protein at all. When that happens, a tool reading only the amino acid is not just
+uninformed. It is confidently looking in the wrong place.</p>
+
+<h2>One variant</h2>
+
+<p>TSC2 L160V replaces leucine with valine. Both are small and hydrophobic; as amino-acid swaps go
+this is about as unremarkable as they come, and AlphaMissense scores it accordingly.</p>
+
+<div class="case">
+  <dl>
+    <dt>Variant</dt><dd>TSC2 L160V &mdash; <code>16-2054437-C-G</code></dd>
+    <dt>AlphaMissense</dt><dd>0.18 &mdash; benign</dd>
+    <dt>SpliceAI</dt><dd>1.00 &mdash; donor gain</dd>
+    <dt>ClinVar</dt><dd>Likely pathogenic, tuberous sclerosis</dd>
+  </dl>
+</div>
+
+<p>The single base this variant changes creates a <b>new splice donor</b> where none existed.
+SpliceAI gives that its maximum score. The transcript gets cut in the wrong place, and what the
+amino acid would have done never comes up. ClinVar has the variant classified as likely
+pathogenic, from clinical evidence gathered with no reference to either prediction.</p>
+
+<h2>It is not a one&#8209;off</h2>
+
+<p>The clearest version of this sits at the last exonic base before a splice donor, where a G is
+part of the donor signal itself. Change that G and splicing is in play, whatever the amino acid
+does. Measuring AlphaMissense&rsquo;s behaviour at those positions against ClinVar:</p>
+
+<table>
+  <thead><tr><th>Where</th><th>AlphaMissense says benign, ClinVar says pathogenic</th><th class="n">Odds vs. exon interior</th></tr></thead>
+  <tbody>
+    <tr><td>Last exonic base before a donor <span style="color:var(--mut)">(development data)</span></td><td class="n">80% of calls</td><td class="n">31.6&times; [19.4, 58.4]</td></tr>
+    <tr><td>Last exonic base before a donor <span style="color:var(--mut)">(held&#8209;out data)</span></td><td class="n">76% of calls</td><td>&mdash;</td></tr>
+    <tr><td>Near an exon edge, SpliceAI &ge; 0.5 <span style="color:var(--mut)">(held&#8209;out)</span></td><td class="n">59% of 76 calls</td><td>&mdash;</td></tr>
+    <tr><td>Away from an edge, SpliceAI &ge; 0.5 <span style="color:var(--mut)">(held&#8209;out)</span></td><td class="n">32% of 103 calls</td><td>&mdash;</td></tr>
+  </tbody>
+</table>
+
+<p>Read the first row again. In that narrow slice, a <span class="kicker">likely-benign call from a
+strong predictor is wrong four times in five</span>. The model is not being noisy. It is answering a
+different question from the one being asked, and answering it well.</p>
+
+<h2>Why this is worse than being wrong</h2>
+
+<p>Clinical laboratories do not read a score and stop. They assemble evidence under the ACMG/AMP
+framework, where a computational prediction can contribute a line of evidence either way:
+<code>PP3</code> supports pathogenic, <code>BP4</code> supports benign. Those lines go into a
+rubric that produces a classification a patient is told.</p>
+
+<p>So a missense predictor that calls a splice-breaking variant benign does not simply fail to
+help. It generates <b>supporting evidence for benign</b> and hands it to the panel. The tool is
+pushing in the wrong direction, with the authority of a number.</p>
+
+<p>On TSC2 L160V the tool described here had assembled exactly that line &mdash;
+<code>BP4_Supporting</code> &mdash; before its splice check ran. The check fired, and the line was
+withheld rather than shown. <span class="ok">Nothing about the variant changed; what changed is
+that the tool declined to argue a case it had no business arguing.</span></p>
+
+<h2>What was built, and what it is worth</h2>
+
+<p>Two corrections, each written down and registered before the data that would judge it was
+touched:</p>
+
+<table>
+  <thead><tr><th>Correction</th><th>Held&#8209;out result</th></tr></thead>
+  <tbody>
+    <tr><td>A single-parameter shift at the last exonic base before a donor</td>
+        <td class="n">log loss &minus;0.296 [0.106, 0.465] on 191 variants &mdash; <span class="ok">confirmed</span></td></tr>
+    <tr><td>A SpliceAI term within ten exonic bases of an exon edge</td>
+        <td class="n">log loss &minus;0.015 [&minus;0.029, &minus;0.002]; on expert-panel variants &minus;0.090 [&minus;0.126, &minus;0.061] &mdash; <span class="ok">confirmed</span></td></tr>
+  </tbody>
+</table>
+
+<p>Both are now in the tool, which shows a warning at those positions and withholds benign
+evidence when a splicing effect is predicted.</p>
+
+<h2>What didn&rsquo;t work</h2>
+
+<p>The same correction applied <b>away</b> from exon edges failed its gate. The blind spot out
+there is real &mdash; the fourth row of the table above &mdash; but it is about half as strong, and
+a correction sized for the edge over-predicts it. On nine times as many rows, the near cases
+reproduced and improved, the far cases came out significantly <b>worse</b>, and pooled it amounted
+to nothing. It ships nothing. The data to size a shallower version is frozen and waiting for a
+future ClinVar release to grade it.</p>
+
+<p>The splice-aware version also <b>does not rank variants better</b> than AlphaMissense &mdash; a
+tie on every held-out test. It is better <i>calibrated</i>, which is a different claim and the only
+one made here. Five separate attempts to beat AlphaMissense at ranking failed, and a later analysis
+showed the registered ranking test could not have detected the gain that was actually available
+even for a perfect model. That is a fact about the test, and it was written down rather than
+quietly dropped.</p>
+
+<h2>How any of this is checkable</h2>
+
+<p>Every phase of the project had its gate &mdash; what would count as success, on which data, with
+which comparison &mdash; written out and SHA&#8209;256 hashed before the data that would decide it was
+looked at. Sixteen phases ran:</p>
+
+<table>
+  <tbody>
+    <tr><td class="n"><b>5</b></td><td>changed what the tool does</td></tr>
+    <tr><td class="n"><b>5</b></td><td>failed their gate outright</td></tr>
+    <tr><td class="n"><b>2</b></td><td>passed a development gate, then missed the stricter rule to ship</td></tr>
+    <tr><td class="n"><b>1</b></td><td>missed on held-out data by 0.0001, and ships as a warning carrying no number</td></tr>
+  </tbody>
+</table>
+
+<p>Eleven sets of predictions for still-unresolved variants were written down and hashed before any
+of the answers were known, the largest covering more than two million ClinVar variants of uncertain
+significance. ClinVar publishes a new release every month, and resolves some of them each time.
+Those files cannot be edited now, so from January onward the predictions get graded by whoever is
+right, not by whoever is writing this.</p>
+
+<footer>
+<p>AlphaMissense scores: Cheng et al., 2023. SpliceAI: Jaganathan et al., 2019. Variant
+classifications: ClinVar (NCBI). ACMG/AMP evidence framework: Richards et al., 2015, with
+calibrated thresholds from Pejaver et al., 2022.</p>
+<p>Numbers above are as of December 2026. The tool itself, its code and its full pre-registered
+record are not public yet.</p>
+</footer>
+
+</main>
+</body>
+</html>
